@@ -1,0 +1,53 @@
+# AGENTS.md
+
+> Canonical, agent-agnostic context for this project. Read this first.
+> This file is the single source of truth for conventions, the directory map,
+> and model routing. It is symlinked/aliased into agent-specific locations
+> (e.g. `CLAUDE.md` -> `AGENTS.md`).
+
+## 1. Project
+
+<!-- One paragraph: what this project is, its goal, and its current stage. -->
+_TODO: describe the project._
+
+## 2. Directory map
+
+```
+AGENTS.md            # this file (canonical context)
+skills/              # agent skills (symlinked into .pi/skills, .claude/skills)
+prompts/             # reusable prompt templates / slash commands
+tasks/               # ticket output + tracker config (see tasks/config.json)
+docs/                # longer-lived documentation
+scripts/             # project + agent helper scripts
+src/                 # application code
+```
+
+## 3. Conventions
+
+<!-- Coding style, naming, commit conventions, branch model, etc. -->
+- _TODO: language, formatter/linter, commit message style, branch strategy._
+
+## 4. Model routing
+
+<!-- Which model/role handles which kind of work. Adjust to your setup. -->
+- **Architect / hard reasoning / planning / multi-file refactors:** `qwen3.8:27b-mlx`
+- **Fast iteration / standard edits:** `gemma4-26b-mlx`
+- **Lightweight subtasks (summaries, high-volume checks):** smaller local model
+
+## 5. Workflow: requirements -> tickets
+
+The **first** agent on a project is the `requirements` skill. It turns a
+natural-language idea into a structured, ordered set of tickets.
+
+- Run it: `/skill:requirements <your idea or spec>`
+- It resolves the ticket backend from `tasks/config.json` (asks once if missing).
+- Tickets are written to `tasks/` (local mirror) and/or the configured tracker.
+- Each ticket is then picked up by the appropriate model/role (see §4).
+
+See `skills/requirements/SKILL.md` for the full workflow.
+
+## 6. Context files
+
+When starting work, read this file first, then any context files the user or a
+ticket points to. If code already exists, scan it (`find`, `rg`, `read`) before
+planning so tickets reference real paths and avoid rework.

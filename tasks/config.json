@@ -1,0 +1,23 @@
+{
+  "_comment": "Ticket backend config for the requirements skill. This is an EXAMPLE / default for a fresh project. The skill reads `backend` and the matching block. Unknown fields (like _comment) are ignored. Change `backend` to switch trackers; the skill will re-read this on its next run.",
+  "backend": "local",
+  "ticket_dir": "tasks",
+  "index_file": "tasks/index.md",
+  "local_mirror": true,
+  "github": {
+    "repo": "owner/repo",
+    "labels": ["requirement"],
+    "cli": "gh"
+  },
+  "gitlab": {
+    "project": "group/project",
+    "labels": ["requirement"],
+    "cli": "glab"
+  },
+  "jira": {
+    "project": "PROJ",
+    "issue_type": "Task",
+    "base_url": "https://jira.example.com",
+    "auth": "env:JIRA_TOKEN"
+  }
+}
