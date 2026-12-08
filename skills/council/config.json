@@ -1,0 +1,20 @@
+{
+  "_comment": "Council-of-models config. Edit `proposers` and `judges` to match the models available on THIS project. The skill re-reads this on every run.",
+  "proposers": [
+    { "id": "qwen3.8:27b-mlx", "label": "qwen" },
+    { "id": "gemma4-26b-mlx", "label": "gemma" },
+    { "id": "llama3.2:3b-mlx", "label": "llama" }
+  ],
+  "judges": [
+    { "id": "qwen3.8:27b-mlx", "label": "qwen" },
+    { "id": "gemma4-26b-mlx", "label": "gemma" },
+    { "id": "llama3.2:3b-mlx", "label": "llama" }
+  ],
+  "proposals_per_model": 1,
+  "aggregation": "borda",
+  "criteria": ["quality", "simplicity", "risk", "fit"],
+  "mechanism": "subagent",
+  "output_dir": "skills/council/runs",
+  "keep_proposals": true,
+  "tie_policy": "merge-top-2"
+}

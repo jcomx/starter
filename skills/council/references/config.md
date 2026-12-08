@@ -1,0 +1,63 @@
+# Council config
+
+Per-project config for the `council` skill, read from `skills/council/config.json`
+(living next to the skill so the template root stays minimal). This file is the
+**example / default for a fresh project** (this template runs local Ollama). The
+skill re-reads it on every run, so editing it is enough — no restart. Unknown
+fields (like `_comment`) are ignored.
+
+## Fields
+
+### `proposers` (array) — the council
+Each entry is a model that produces an **independent** proposal.
+- `id` — the model identifier. With `mechanism: "ollama"` this is the Ollama
+  tag, e.g. `qwen3.8:27b-mlx`. Replace with whatever models exist on this project.
+- `label` (optional) — a human label for traceability (e.g. `qwen`, `gemma`). Not shown to judges.
+
+Default (template): `qwen3.8:27b-mlx`, `gemma4-26b-mlx`, `llama3.2:3b-mlx`.
+The `lightweight` id is a **placeholder** — swap it for a real small model.
+
+### `judges` (array) — who votes
+Models that score the anonymized proposals. Each judge runs in a **fresh
+thread** (a model is biased reviewing its own output). May be the same models
+as the proposers, in fresh threads, or separate. Default: one architect judge.
+
+### `proposals_per_model` (int, default 1)
+How many proposals each proposer produces. `1` = one design per model.
+
+### `aggregation` (string, default `borda`)
+How votes combine:
+- `plurality` — most first-place votes wins.
+- `borda` — rank points per judge (n, n-1, …, 1); highest total wins.
+- `weighted` — score each proposal on `criteria` with weights, sum.
+
+### `criteria` (array, default `["quality","simplicity","risk","fit"]`)
+What "strongest" means for this decision. Used by judges and for `weighted`.
+
+### `mechanism` (string, default `subagent`)
+How a proposer/judge model is actually invoked:
+- `subagent` — spawn a fresh subagent per model.
+- `ollama` — shell out to `ollama run <id> -p "<prompt>"` (useful for local development).
+- `auto` — pick the available one.
+
+### `output_dir` (string, default `skills/council/runs`)
+Where a run's artifacts go. Each run creates `skills/council/runs/<run-id>/`:
+- `proposals/P1.md`, `P2.md`, … — **anonymized** proposal files (neutral IDs,
+  no model name inside). Judges read these files.
+- `votes/<judge>.md` — each judge's scores/rankings.
+- `result.md` — the merged winner, the tally, and the unmasked mapping.
+
+This dir is git-ignored (see `.gitignore`); it holds only ephemeral artifacts.
+
+### `keep_proposals` (bool, default `true`)
+Keep the run dir after finishing (traceability). `false` cleans it up — the
+proposal files are otherwise temporary.
+
+### `tie_policy` (string, default `merge-top-2`)
+What to do on a tie: `merge-top-2` (merge the tied leaders), `merge-all`,
+`user` (ask the user), or `first` (pick the first by neutral ID).
+
+## Run-id
+A run is identified by a timestamp + short hash, e.g.
+`skills/council/runs/2026-01-08T12-00-00-a1b2/`. This keeps concurrent or
+repeated runs from clobbering each other.
