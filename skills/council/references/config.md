@@ -13,14 +13,30 @@ Each entry is a model that produces an **independent** proposal.
 - `id` — the model identifier. With `mechanism: "ollama"` this is the Ollama
   tag, e.g. `qwen3.8:27b-mlx`. Replace with whatever models exist on this project.
 - `label` (optional) — a human label for traceability (e.g. `qwen`, `gemma`). Not shown to judges.
+- `family` (recommended) — the model family (e.g. `qwen`, `gemma`, `llama`).
+  Used to check model diversity.
 
-Default (template): `qwen3.8:27b-mlx`, `gemma4-26b-mlx`, `llama3.2:3b-mlx`.
-The `lightweight` id is a **placeholder** — swap it for a real small model.
+Default (template): `qwen3.8:27b-mlx` (qwen), `gemma4:26b-mlx` (gemma),
+`llama3.2:3b-mlx` (llama) — three distinct families. The `llama3.2:3b-mlx` id
+is a **placeholder** — swap it for a real third-family model.
+
+**Diversity rule:** use at least three proposers from three distinct families.
+Same-family models tend to reason alike and weaken the council even with a
+blind vote.
 
 ### `judges` (array) — who votes
 Models that score the anonymized proposals. Each judge runs in a **fresh
-thread** (a model is biased reviewing its own output). May be the same models
-as the proposers, in fresh threads, or separate. Default: one architect judge.
+thread** (a model is biased reviewing its own output).
+
+**Diversity rule:** use at least three judges, and every judge `id` must be
+**different from every proposer `id`**. Prefer judges from families not used by
+the proposers. If the environment cannot supply three different judge families,
+the judge families may overlap the proposer families, but the judge models
+themselves must still be different. Record any unavoidable overlap in
+`mapping.json`.
+
+Default (template): `gemma4:12b-mlx` (gemma), `gemma4:e2b-mlx` (gemma), and
+`gemini-4-hydrogen` (gemini) — three different models.
 
 ### `proposals_per_model` (int, default 1)
 How many proposals each proposer produces. `1` = one design per model.
