@@ -45,10 +45,9 @@ How many proposals each proposer produces. `1` = one design per model.
 How votes combine:
 - `plurality` — most first-place votes wins.
 - `borda` — rank points per judge (n, n-1, …, 1); highest total wins.
-- `weighted` — score each proposal on `criteria` with weights, sum.
 
 ### `criteria` (array, default `["quality","simplicity","risk","fit"]`)
-What "strongest" means for this decision. Used by judges and for `weighted`.
+What "strongest" means for this decision. Used by judges.
 
 ### `mechanism` (string, default `subagent`)
 How a proposer/judge model is actually invoked:

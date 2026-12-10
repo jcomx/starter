@@ -56,7 +56,7 @@ match this project's models. The skill re-reads it every run. Key fields:
   files** from `output_dir` (via `read`), scoring/ranking them against
   `criteria`. A model reviewing its own output is biased, so judges are fresh.
 - Each judge writes its scores to `skills/council/runs/<run-id>/votes/<judge>.md`.
-- Aggregate per `aggregation` (`plurality` / `borda` / `weighted`).
+- Aggregate per `aggregation` (`plurality` / `borda`).
 
 ## 4. Merge + reveal
 - Merge the strongest ideas from the top proposals into a single winner

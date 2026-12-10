@@ -22,11 +22,6 @@ The Borda count is a positional scoring system.
 2. **Summation**: The total score is the count of $1^{st}$ place votes.
 3. **Winner**: The proposal with the most $1^{st}$ place votes wins.
 
-### Weighted
-1. **Scoring**: Each judge assigns a score (0.0 to 1.0) to each proposal based on the `criteria`.
-2. **Summation**: The total score is the sum of all individual scores for that proposal.
-3. **Winner**: The proposal with the highest total score wins.
-
 ## 2. Tie-Breaking Policy
 
 If two or more proposals have the same score, the `tie_policy` from `config.json` is applied:
