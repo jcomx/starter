@@ -45,4 +45,4 @@ The goal of the merge is to produce a single, high-quality recommendation that i
    - **Final Call**: Concrete next steps for implementation.
 
 ### Merge Strategy (Example: `merge-top-2`)
-"Take the core architecture/direction from the primary winner, but incorporate the specific edge-sace protections or implementation details suggested by the second-best proposal."
+"Take the core architecture/direction from the primary winner, but incorporate the specific edge-case protections or implementation details suggested by the second-best proposal."
