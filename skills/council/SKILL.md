@@ -35,12 +35,16 @@ match this project's models. The skill re-reads it every run. Key fields:
 `proposers`, `judges`, `proposals_per_model`, `aggregation`, `criteria`,
 `mechanism`, `output_dir`, `keep_proposals`, `tie_policy`.
 
+> **If you change `output_dir`**, also add that path to the project's
+> `.gitignore`. Run artifacts are ephemeral and must never be committed; the
+> template only ignores the default `skills/council/runs/`.
+
 ## 1. Fan out (proposers)
 - Start with the **Council Question** (the core decision to be made).
 - For each proposer in `proposers`, run the brief **independently and in
   parallel** (`mechanism`: `subagent`, `ollama`, or `auto`).
 - Each proposer writes its proposal to a **temporary local markdown file**:
-  `skills/council/runs/<run-id>/proposals/P<n>.md` (neutral IDs,
+  `<output_dir>/<run-id>/proposals/P<n>.md` (neutral IDs,
   `proposals_per_model` files per model).
 - The proposal file contains **only the proposal** — no model name, no "I am
   Qwen…". This is what makes the vote blind.
@@ -49,19 +53,20 @@ match this project's models. The skill re-reads it every run. Key fields:
 - Proposals are already neutral-ID files (`P1`, `P2`, …). Shuffle the order
   judges see them in.
 - Keep the `P<n>` → model mapping in a sidecar that judges do NOT read
-  (`skills/council/runs/<run-id>/mapping.json`).
+  (`<output_dir>/<run-id>/mapping.json`).
 
 ## 3. Blind vote (judges)
 - Each judge in `judges` runs in a **fresh thread** and **reads the proposal
-  files** from `output_dir` (via `read`), scoring/ranking them against
-  `criteria`. A model reviewing its own output is biased, so judges are fresh.
-- Each judge writes its scores to `skills/council/runs/<run-id>/votes/<judge>.md`.
+  files** from `<output_dir>/<run-id>/proposals/` (via `read`), scoring/ranking
+  them against `criteria`. A model reviewing its own output is biased, so
+  judges are fresh.
+- Each judge writes its vote to `<output_dir>/<run-id>/votes/<judge>.md`.
 - Aggregate per `aggregation` (`plurality` / `borda`).
 
 ## 4. Merge + reveal
 - Merge the strongest ideas from the top proposals into a single winner
   (the pattern is *merge*, not just *pick*).
-- Unmask via `mapping.json`; write `skills/council/runs/<run-id>/result.md`
+- Unmask via `mapping.json`; write `<output_dir>/<run-id>/result.md`
   with the merged winner, the vote tally, and the rationale.
 - If `keep_proposals` is `false`, clean up the run dir afterwards.
 - Optionally hand the winner to the `requirements` skill as the chosen direction.

@@ -56,13 +56,17 @@ How a proposer/judge model is actually invoked:
 - `auto` — pick the available one.
 
 ### `output_dir` (string, default `skills/council/runs`)
-Where a run's artifacts go. Each run creates `skills/council/runs/<run-id>/`:
+Where a run's artifacts go. Each run creates `<output_dir>/<run-id>/`:
 - `proposals/P1.md`, `P2.md`, … — **anonymized** proposal files (neutral IDs,
   no model name inside). Judges read these files.
-- `votes/<judge>.md` — each judge's scores/rankings.
+- `votes/<judge>.md` — each judge's vote (ranking + rationale).
+- `mapping.json` — the `P<n>` → model sidecar; the orchestrator reads it, judges
+  never do.
 - `result.md` — the merged winner, the tally, and the unmasked mapping.
 
-This dir is git-ignored (see `.gitignore`); it holds only ephemeral artifacts.
+This dir holds only ephemeral artifacts and **must be git-ignored**. The template
+ignores the default `skills/council/runs/`; if you change `output_dir`, add the
+new path to `.gitignore` too.
 
 ### `keep_proposals` (bool, default `true`)
 Keep the run dir after finishing (traceability). `false` cleans it up — the
@@ -74,5 +78,5 @@ What to do on a tie: `merge-top-2` (merge the tied leaders), `merge-all`,
 
 ## Run-id
 A run is identified by a timestamp + short hash, e.g.
-`skills/council/runs/2026-01-08T12-00-00-a1b2/`. This keeps concurrent or
+`<output_dir>/2026-01-08T12-00-00-a1b2/`. This keeps concurrent or
 repeated runs from clobbering each other.
