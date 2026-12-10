@@ -19,7 +19,8 @@ status: draft
   → merge), not a single atomic operation.
 - It composes existing capabilities (run a prompt on a specific model, write/read
   files, fresh subagents) rather than providing a new primitive.
-- It is agent-agnostic and instruction-based — the category `skills/` exists for.
+- It is agent-agnostic and instruction-based — exactly what the `skills/`
+  category exists for.
 - Precedent: the `requirements` skill is the same kind of multi-step playbook.
 
 ## When to use
