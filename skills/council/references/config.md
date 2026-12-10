@@ -77,6 +77,6 @@ What to do on a tie: `merge-top-2` (merge the tied leaders), `merge-all`,
 `user` (ask the user), or `first` (pick the first by neutral ID).
 
 ## Run-id
-A run is identified by a timestamp + short hash, e.g.
-`<output_dir>/2026-01-08T12-00-00-a1b2/`. This keeps concurrent or
-repeated runs from clobbering each other.
+A run is identified by a timestamp + short random suffix, e.g.
+`<output_dir>/2026-01-08T12-00-00-a1b2/`. Generated in step 1 of `SKILL.md`;
+this keeps concurrent or repeated runs from clobbering each other.

@@ -39,7 +39,15 @@ match this project's models. The skill re-reads it every run. Key fields:
 > `.gitignore`. Run artifacts are ephemeral and must never be committed; the
 > template only ignores the default `skills/council/runs/`.
 
-## 1. Fan out (proposers)
+## 1. Create the run
+- Generate a `run-id` from a timestamp plus a short random suffix, e.g.
+  `2026-01-08T12-00-00-a1b2`:
+  `run_id="$(date +%Y-%m-%dT%H-%M-%S)-$(openssl rand -hex 2)"`
+- Create `<output_dir>/<run-id>/` with `proposals/` and `votes/` subdirs
+  (`mkdir -p`). Every later step writes under this dir.
+- If the dir already exists, regenerate the suffix so runs never collide.
+
+## 2. Fan out (proposers)
 - Start with the **Council Question** (the core decision to be made).
 - For each proposer in `proposers`, run the brief **independently and in
   parallel** (`mechanism`: `subagent`, `ollama`, or `auto`).
@@ -49,13 +57,13 @@ match this project's models. The skill re-reads it every run. Key fields:
 - The proposal file contains **only the proposal** — no model name, no "I am
   Qwen…". This is what makes the vote blind.
 
-## 2. Anonymize (the "blind" part)
+## 3. Anonymize (the "blind" part)
 - Proposals are already neutral-ID files (`P1`, `P2`, …). Shuffle the order
   judges see them in.
 - Keep the `P<n>` → model mapping in a sidecar that judges do NOT read
   (`<output_dir>/<run-id>/mapping.json`).
 
-## 3. Blind vote (judges)
+## 4. Blind vote (judges)
 - Each judge in `judges` runs in a **fresh thread** and **reads the proposal
   files** from `<output_dir>/<run-id>/proposals/` (via `read`), scoring/ranking
   them against `criteria`. A model reviewing its own output is biased, so
@@ -63,7 +71,7 @@ match this project's models. The skill re-reads it every run. Key fields:
 - Each judge writes its vote to `<output_dir>/<run-id>/votes/<judge>.md`.
 - Aggregate per `aggregation` (`plurality` / `borda`).
 
-## 4. Merge + reveal
+## 5. Merge + reveal
 - Merge the strongest ideas from the top proposals into a single winner
   (the pattern is *merge*, not just *pick*).
 - Unmask via `mapping.json`; write `<output_dir>/<run-id>/result.md`
