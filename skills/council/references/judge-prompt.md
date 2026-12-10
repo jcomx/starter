@@ -17,4 +17,23 @@ The proposals should be judged against the following criteria:
 
 ## Output Format
 
-{{output_format_instructions}}
+Write your vote file with exactly these two sections:
+
+```markdown
+## Ranking
+1. P<n>
+2. P<n>
+...
+
+## Rationale
+- **P<n>** — 1–2 sentences on why it holds this rank, citing the criteria.
+```
+
+Rules:
+- Include every proposal exactly once, using only its neutral ID (`P1`, `P2`, …).
+- No ties in the ranking. If two proposals are close, still order them and say so
+  in the rationale.
+- Do **not** compute points, scores, or totals — the orchestrator assigns Borda
+  points from your ranking.
+- Do **not** name or guess which model wrote a proposal.
+- The ranking doubles as your plurality vote: rank 1 is your first-place pick.
