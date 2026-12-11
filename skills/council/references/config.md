@@ -60,8 +60,9 @@ Where a run's artifacts go. Each run creates `<output_dir>/<run-id>/`:
 - `proposals/P1.md`, `P2.md`, … — **anonymized** proposal files (neutral IDs,
   no model name inside). Judges read these files.
 - `votes/<judge>.md` — each judge's vote (ranking + rationale).
-- `mapping.json` — the `P<n>` → model sidecar; the orchestrator reads it, judges
-  never do.
+- `mapping.json` — `proposals` (id → model/label) plus `presentation_order`
+  (judge name → proposal IDs). Written and read by the orchestrator only;
+  judges never read it. Schema in `SKILL.md` step 3.
 - `result.md` — the merged winner, the tally, and the unmasked mapping.
 
 This dir holds only ephemeral artifacts and **must be git-ignored**. The template
