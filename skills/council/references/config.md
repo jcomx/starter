@@ -32,8 +32,8 @@ thread** (a model is biased reviewing its own output).
 **different from every proposer `id`**. Prefer judges from families not used by
 the proposers. If the environment cannot supply three different judge families,
 the judge families may overlap the proposer families, but the judge models
-themselves must still be different. Record any unavoidable overlap in
-`mapping.json`.
+themselves must still be different. The overlap stays visible in `config.json`,
+where each entry records its `family`.
 
 Default (template): `gemma4:12b-mlx` (gemma), `gemma4:e2b-mlx` (gemma), and
 `gemini-4-hydrogen` (gemini) — three different models.
