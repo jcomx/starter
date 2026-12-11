@@ -25,8 +25,8 @@ Same-family models tend to reason alike and weaken the council even with a
 blind vote.
 
 ### `judges` (array) — who votes
-Models that score the anonymized proposals. Each judge runs in a **fresh
-thread** (a model is biased reviewing its own output).
+Models that evaluate and rank the anonymized proposals. Each judge runs in a
+**fresh thread** (a model is biased reviewing its own output).
 
 **Diversity rule:** use at least three judges, and every judge `id` must be
 **different from every proposer `id`**. Prefer judges from families not used by

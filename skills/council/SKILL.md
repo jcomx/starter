@@ -91,10 +91,11 @@ match this project's models. The skill re-reads it every run. Key fields:
 - This sidecar is for the orchestrator only; judges never read it.
 
 ## 4. Blind vote (judges)
-- Each judge in `judges` runs in a **fresh thread** and **reads the proposal
-  files** from `<output_dir>/<run-id>/proposals/` (via `read`), scoring/ranking
-  them against `criteria`. A model reviewing its own output is biased, so
-  judges are fresh.
+- Each judge in `judges` runs in a **fresh thread** using
+  `references/judge-prompt.md` (fill `{{question}}` and `{{criteria}}`), then
+  **reads the proposal files** from `<output_dir>/<run-id>/proposals/` (via
+  `read`) and ranks them against `criteria`. A model reviewing its own output
+  is biased, so judges are fresh.
 - Give each judge the proposal paths in that judge's order from
   `mapping.json` — only those paths, never the mapping file or model names.
 - Each judge writes its vote to `<output_dir>/<run-id>/votes/<judge>.md`.
