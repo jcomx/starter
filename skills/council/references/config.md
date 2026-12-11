@@ -73,8 +73,11 @@ Keep the run dir after finishing (traceability). `false` cleans it up — the
 proposal files are otherwise temporary.
 
 ### `tie_policy` (string, default `merge-top-2`)
-What to do on a tie: `merge-top-2` (merge the tied leaders), `merge-all`,
-`user` (ask the user), or `first` (pick the first by neutral ID).
+Which proposals feed the merge step:
+- `merge-top-2` — merge the top two (lowest IDs win a tie for first).
+- `merge-all` — merge every proposal tied for first.
+- `first` — use only the winner.
+- `user` — ask the user when there is a tie.
 
 ## Run-id
 A run is identified by a timestamp + short random suffix, e.g.

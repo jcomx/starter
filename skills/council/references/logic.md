@@ -22,21 +22,34 @@ The Borda count is a positional scoring system.
 2. **Summation**: The total score is the count of $1^{st}$ place votes.
 3. **Winner**: The proposal with the most $1^{st}$ place votes wins.
 
-## 2. Tie-Breaking Policy
+## 2. Candidate Selection and Ties
 
-If two or more proposals have the same score, the `tie_policy` from `config.json` is applied:
+After aggregation, order the proposals by total score (`borda`) or first-place
+votes (`plurality`), highest first. Equal totals are ordered by neutral ID
+(`P1` before `P2`) only to make the result deterministic — a lower ID does not
+mean a better proposal. Judges must not tie proposals in their own votes (see
+`judge-prompt.md`), so ties come only from equal totals across judges.
 
-- `merge-top-2`: The two highest-scoring proposals are selected for the merge step.
-- `merge-all`: All proposals tied for the top score are selected for the merge step.
-- `first`: The proposal with the lowest neutral ID (e.g., `P1` before `P2`) is selected.
-- `user`: The orchestrator pauses and asks the user to break the tie.
+The `tie_policy` field decides which proposals feed the merge step:
+
+- `merge-top-2` (default): merge the first two proposals in that order. If
+  three or more tie for first, keep the two with the lowest IDs.
+- `merge-all`: merge every proposal tied with the first-place proposal (just
+  the winner when there is no tie).
+- `first`: use only the first proposal; no runner-up is merged.
+- `user`: on a tie for first, pause and ask the user which tied leader(s) to
+  keep; with no tie, merge the winner.
+
+With a single proposal, every policy reduces to merging that proposal. A tie
+below first place never changes the winner; it only affects the order used to
+pick the merge candidates.
 
 ## 3. The Merge Step
 
 The goal of the merge is to produce a single, high-quality recommendation that incorporates the best elements of the top-ranked proposals.
 
 ### Procedure
-1. **Identify Candidates**: Based on the `tie_policy`, select the winning proposal(s).
+1. **Identify Candidates**: Based on the `tie_policy`, select the proposal(s) to merge.
 2. **Synthesize**: The orchestrator reads the full text of the selected proposal(s).
 3. **Draft Decision Memo**: The orchestrator generates a final response using the following structure:
    - **Recommendation**: A clear statement of the chosen path.
