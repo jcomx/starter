@@ -50,6 +50,13 @@ match this project's models. The skill re-reads it every run. Key fields:
 
 ## 2. Fan out (proposers)
 - Start with the **Council Question** (the core decision to be made).
+- Assemble a **brief** that every proposer receives, containing:
+  - the Council Question and the constraints/deliverables it implies;
+  - the `criteria` from config (proposers optimize for them; they do not score);
+  - the instruction to follow `references/proposal-template.md`;
+  - the rule that a proposal must not name or hint at its model or provider.
+- If `proposals_per_model` is greater than 1, ask for that many distinct
+  alternatives.
 - For each proposer in `proposers`, run the brief **independently and in
   parallel** (`mechanism`: `subagent`, `ollama`, or `auto`).
 - Each proposer writes its proposal to a **temporary local markdown file**:
