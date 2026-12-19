@@ -1,14 +1,10 @@
 ---
 name: council
 description: Council-of-models pattern. Ask several models for independent proposals, have judges vote with the model names hidden, then merge the strongest ideas. Use when there is NO clear test or automatic check — e.g. architecture, visual design, copy, naming, trade-offs.
-status: draft
 ---
 
 # Council of Models
 
-> DRAFT — skeleton + pattern definition + initial config. Mechanical details
-> still being finalized. This skill is expected to evolve over time.
->
 > **Definition:**
 > "Ask several models for independent proposals, have judges vote with the model
 > names hidden, then merge the strongest ideas. Use it when there is no clear
@@ -31,7 +27,8 @@ status: draft
 
 ## 0. Resolve config (idempotent)
 Read `skills/council/config.json` (see `references/config.md`). On a fresh project it
-holds the template defaults (local Ollama models); edit `proposers`/`judges` to
+holds template defaults for `mechanism: "subagent"` (provider-qualified model
+IDs); edit `proposers`/`judges` (and `mechanism`/IDs if you use local Ollama) to
 match this project's models. The skill re-reads it every run. Key fields:
 `proposers`, `judges`, `proposals_per_model`, `aggregation`, `criteria`,
 `mechanism`, `output_dir`, `keep_proposals`, `tie_policy`.
@@ -66,17 +63,19 @@ match this project's models. The skill re-reads it every run. Key fields:
   Qwen…". This is what makes the vote blind.
 
 ## 3. Anonymize (the "blind" part)
-- Proposals are already neutral-ID files (`P1`, `P2`, …). Give **each judge
-  its own** shuffled review order over the proposal IDs, so no proposal keeps
-  the same position across judges.
+- Proposals are already neutral-ID files (`P1`, `P2`, …). Give **each judge its
+  own** review order over the proposal IDs. Use a balanced order (Latin square)
+  when feasible so no proposal keeps the same position across judges; if that is
+  impossible (e.g. more judges than proposals), randomize each order and record
+  it as-is.
 - The orchestrator writes `<output_dir>/<run-id>/mapping.json` before any judge
   runs:
   ```json
   {
     "proposals": [
-      { "id": "P1", "model": "qwen3.8:27b-mlx", "label": "qwen" },
-      { "id": "P2", "model": "gemma4:26b-mlx", "label": "gemma" },
-      { "id": "P3", "model": "llama3.2:3b-mlx", "label": "llama" }
+      { "id": "P1", "model": "ollama/qwen3.8:27b-mlx", "label": "qwen" },
+      { "id": "P2", "model": "ollama/gemma4:26b-mlx", "label": "gemma" },
+      { "id": "P3", "model": "ollama/llama3.2:3b-mlx", "label": "llama" }
     ],
     "presentation_order": {
       "gemma-12b": ["P1", "P2", "P3"],
@@ -86,8 +85,9 @@ match this project's models. The skill re-reads it every run. Key fields:
   }
   ```
   Counts follow `config.json`; the example shows the template's three proposers
-  and three judges. `presentation_order` is keyed by the same `<judge>` name
-  used for `votes/<judge>.md` and lists every proposal ID exactly once.
+  and three judges. `presentation_order` is keyed by `<judge>` — the judge's
+  `label` (same name used for `votes/<judge>.md`) — and lists every proposal ID
+  exactly once.
 - This sidecar is for the orchestrator only; judges never read it.
 
 ## 4. Blind vote (judges)
@@ -96,9 +96,10 @@ match this project's models. The skill re-reads it every run. Key fields:
   **reads the proposal files** from `<output_dir>/<run-id>/proposals/` (via
   `read`) and ranks them against `criteria`. A model reviewing its own output
   is biased, so judges are fresh.
-- Give each judge the proposal paths in that judge's order from
+- Give each judge the proposal paths in that judge's (`label`) order from
   `mapping.json` — only those paths, never the mapping file or model names.
-- Each judge writes its vote to `<output_dir>/<run-id>/votes/<judge>.md`.
+- Each judge writes its vote to `<output_dir>/<run-id>/votes/<judge>.md`
+  (where `<judge>` is the judge's `label`).
 - Aggregate per `aggregation` (`plurality` / `borda`).
 
 ## 5. Merge + reveal
@@ -107,7 +108,8 @@ match this project's models. The skill re-reads it every run. Key fields:
 - Unmask via `proposals[].model` in `mapping.json`; write
   `<output_dir>/<run-id>/result.md`
   with the merged winner, the vote tally, and the rationale.
-- If `keep_proposals` is `false`, clean up the run dir afterwards.
+- If `keep_proposals` is `false`, delete `proposals/` (and `votes/` if present)
+  but keep `mapping.json` and `result.md` as the decision record.
 - Optionally hand the winner to the `requirements` skill as the chosen direction.
 
 ## References

@@ -7,7 +7,7 @@ You are a member of a model-diverse council. Your role is to evaluate several in
 
 ## Anonymity
 - Proposals are anonymized: each has a neutral ID (`P1`, `P2`, …) and the
-  review order is shuffled.
+  review order is balanced/randomized per judge.
 - Do not read `mapping.json` or any file other than the proposal files you
   were given.
 - Do not try to identify an author from style, vocabulary, formatting, or
@@ -46,7 +46,7 @@ Rules:
 - Include every proposal exactly once, using only its neutral ID (`P1`, `P2`, …).
 - No ties in the ranking. If two proposals are close, still order them and say so
   in the rationale.
-- Do **not** compute points, scores, or totals — the orchestrator assigns Borda
-  points from your ranking.
+- Do **not** compute points, scores, or totals — the orchestrator tallies the
+  result per the configured `aggregation` from your ranking.
 - Do **not** name or guess which model wrote a proposal.
-- The ranking doubles as your plurality vote: rank 1 is your first-place pick.
+- The ranking doubles as your first-place pick (rank 1).
