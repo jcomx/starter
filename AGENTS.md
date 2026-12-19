@@ -49,6 +49,22 @@ natural-language idea into a structured, ordered set of tickets.
 
 See `skills/requirements/SKILL.md` for the full workflow.
 
+### Verify builder output
+After a builder finishes a ticket, the `verify` skill checks the result
+independently: the orchestrator spawns ONE fresh, read-only verifier subagent
+and hands it artifacts only - spec snapshot, diff pin, gate output - never the
+builder's conversation.
+
+- Run it: `/skill:verify <ticket path or spec> [diff range]`
+- Use it for changes that matter; self-review is fine for trivial changes when
+  tests give feedback.
+- The verdict is PASS, FAIL, or FAIL - unverified: any UNVERIFIED acceptance
+  criterion means the ticket is never recorded as verified.
+- Scope is one builder output - not a PR review, not cross-builder integration.
+  Specialized verifiers (security, edge cases, concurrency) are future work.
+
+See `skills/verify/SKILL.md` for the full workflow.
+
 ### Specialized Skills
 The `council` skill can be invoked at any stage of the workflow—whether during initial planning, feature design, or while investigating a specific issue—to coordinate multiple models and reach a consensus on complex, judgment-heavy decisions.
 
