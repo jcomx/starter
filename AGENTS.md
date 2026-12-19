@@ -34,8 +34,11 @@ src/                 # application code
 - **Fast iteration / standard edits:** `gemma4-26b-mlx`
 - **Lightweight subtasks (summaries, high-volume checks):** smaller local model
 
-## 5. Workflow: requirements -> tickets
+## 5. Workflow & Skills
 
+The project follows a structured workflow, starting with requirements and progressing through task execution.
+
+### Core Workflow
 The **first** agent on a project is the `requirements` skill. It turns a
 natural-language idea into a structured, ordered set of tickets.
 
@@ -45,6 +48,13 @@ natural-language idea into a structured, ordered set of tickets.
 - Each ticket is then picked up by the appropriate model/role (see §4).
 
 See `skills/requirements/SKILL.md` for the full workflow.
+
+### Specialized Skills
+The `council` skill can be invoked at any stage of the workflow—whether during initial planning, feature design, or while investigating a specific issue—to coordinate multiple models and reach a consensus on complex, judgment-heavy decisions.
+
+- Run it: `/skill:council <your question>`
+
+See `skills/council/SKILL.md` for the full workflow.
 
 ## 6. Context files
 
