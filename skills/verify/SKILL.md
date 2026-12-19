@@ -80,13 +80,16 @@ in `references/verifier-prompt.md` with the manifest filled in.
 
 ## 4. Handle the verdict
 
-The overall verdict follows this table:
+The overall verdict is decided in this order (first match wins):
 
 | Overall | Condition |
 |---|---|
-| PASS | Every criterion PASS, and no material out-of-scope change |
 | FAIL | Any criterion FAIL, or a material out-of-scope change |
-| FAIL - unverified | Any criterion UNVERIFIED (state what was attempted and what evidence would resolve it) |
+| FAIL - unverified | No FAIL, but any criterion UNVERIFIED (state what was attempted and what evidence would resolve it) |
+| PASS | Every criterion PASS, and no material out-of-scope change |
+
+FAIL takes precedence: unverified criteria remain in the table, are re-checked
+after the fix, and escalate if they persist.
 
 - **PASS** - only now record the verdict (criteria table + evidence) and report.
 - **FAIL** - send only the blocking findings back to the builder, not the whole

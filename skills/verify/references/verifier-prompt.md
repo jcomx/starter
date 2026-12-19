@@ -65,11 +65,16 @@ Judge from this pinned manifest. Files outside it are not evidence.
 
 Overall verdict: <PASS | FAIL | FAIL - unverified>
 
+The overall verdict is decided in this order (first match wins):
+
 | Overall | Condition |
 |---|---|
-| PASS | Every criterion PASS, and no material out-of-scope change |
 | FAIL | Any criterion FAIL, or a material out-of-scope change |
-| FAIL - unverified | Any criterion UNVERIFIED |
+| FAIL - unverified | No FAIL, but any criterion UNVERIFIED |
+| PASS | Every criterion PASS, and no material out-of-scope change |
+
+FAIL takes precedence: unverified criteria remain in the table, are re-checked
+after the fix, and escalate if they persist.
 
 ### Criteria
 
