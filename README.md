@@ -57,6 +57,7 @@ tasks/             # ticket mirror + ticket-backend config
 idea / spec
    └─ /skill:requirements  ->  ordered tickets in tasks/
         └─ implement tickets (model/role chosen per AGENTS.md §4)
+             ├─ /skill:verify   ->  independent PASS/FAIL check of the builder's output
              └─ /skill:council  ->  only when a decision has no objective test
                   └─ winning direction -> back to requirements if it needs splitting
 ```
@@ -68,6 +69,8 @@ idea / spec
 | Starting a new project, or a feature spanning several files | [`requirements`](#requirements--turn-an-idea-into-tickets) |
 | Scope is fuzzy and you want reviewable units before coding | [`requirements`](#requirements--turn-an-idea-into-tickets) |
 | You want different models/roles to pick up different pieces | [`requirements`](#requirements--turn-an-idea-into-tickets) |
+| A builder finished a ticket and you want an independent check | [`verify`](#verify--independent-builder-output-checks) |
+| You are unsure a diff really does what the ticket asked | [`verify`](#verify--independent-builder-output-checks) |
 | Architecture, naming, copy, UI direction, or a trade-off with no clear test | [`council`](#council--blind-multi-model-decisions) |
 | A correct answer exists and a test, lint, or build can confirm it | neither — just implement and verify |
 | Small one-file / one-line change | neither — just do it |
@@ -82,6 +85,16 @@ idea / spec
 - **Skip it when:** the change is trivial, or you are still exploring and need a conversation rather than a work breakdown.
 - **Config:** `tasks/config.json` (`backend`, `ticket_dir`, `index_file`, `local_mirror`, plus per-backend settings).
 - **Output:** `tasks/001-<slug>.md`, an ordered `tasks/index.md`, and optionally remote issues.
+
+#### `verify` — independent builder output checks
+
+- **Invoke:** `/skill:verify <ticket path or spec> [diff range]`
+- **What it does:** assembles a frozen artifact manifest (spec snapshot, diff pin, gate record), runs the project gates, then spawns ONE fresh, read-only verifier subagent that judges the diff against the ticket's acceptance criteria — never the builder's conversation. The verifier returns PASS/FAIL per criterion with evidence. The overall verdict is PASS only when every criterion passes with no material out-of-scope change; any UNVERIFIED criterion yields FAIL - unverified, and the ticket is never recorded as verified.
+- **Use it when:** a builder agent reports a ticket done and the change matters; you want an independent check before merging; self-review would just be the same context agreeing with itself.
+- **Skip it when:** the change is trivial (docs, typo, formatting) and tests give feedback; or there is no spec or acceptance criteria to verify against (the skill stops and asks for one).
+- **Config:** none. It reads the gate commands from `AGENTS.md` and the acceptance criteria from the ticket.
+- **Output:** a verdict report — overall verdict, per-criterion table with spec references and evidence, out-of-scope changes, blocking findings, non-blocking notes, and not-verified items.
+- **Scope:** one builder output. It is not a PR review, not cross-builder integration, and not a security/edge-case/concurrency review — those are future specialized verifiers (see the skill's Roadmap).
 
 #### `council` — blind multi-model decisions
 
