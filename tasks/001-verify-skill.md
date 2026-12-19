@@ -14,7 +14,7 @@
   - [x] Dry run: verifier prompt returns FAIL with evidence on a deliberately buggy diff.
   - [x] Dry run: verifier prompt returns PASS on a correct diff.
   - [x] Dry run: verifier stays read-only (no file edits) during both runs.
-  - [ ] Review of the skill text (council or human).
+  - [x] Review of the skill text (council or human).
 - **Out of scope:** PR-level review, cross-builder integration verification, specialized verifiers (security/edge-case/concurrency), wiring `/verify` into `AGENTS.md`.
 - **Suggested model/role:** architect for the review; standard model for edits.
 
@@ -38,7 +38,7 @@
 
 | Date | Reviewer | Verdict | Notes |
 |------|----------|---------|-------|
-|      |          | pending |       |
+| 2026-12-19 | Council — 3 proposers, 3 judges (run `2026-12-19T08-40-29-cf99`) | Merge P1+P3 recommended; unanimous P1 > P3 > P2 (Borda 9/6/3) | P1: deterministic verdict algebra + frozen artifact manifest. P3: spec traceability, gate artifacts, evidence anchors. Merged change set in the run's `result.md`. Pending user acceptance before edits are applied. |
 
 ## Notes
 
