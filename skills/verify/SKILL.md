@@ -36,7 +36,8 @@ from the builder's conversation:
   section), pasted verbatim; or path + revision/hash if too large. If no ticket
   exists, use the user's request. If neither exists, stop and ask: verification
   without a spec is just a vibe check. Reuse the snapshot verbatim on every
-  re-check; if it changed mid-loop, stop and treat it as a new verification.
+  re-check; record a hash of the snapshot text in the manifest and, if the hash
+  changed mid-loop, stop and treat it as a new verification.
 - **Diff pin** - resolve the base first, in this order: the `[diff range]`
   argument if given (record it verbatim); else the base sha recorded when the
   builder started; else `git merge-base <default-branch> HEAD` (`origin/HEAD`,
@@ -49,14 +50,15 @@ from the builder's conversation:
     `git ls-files --others --exclude-standard` listed in the manifest - the
     verifier reads them as part of the change.
 - **Repo/worktree path** - where the builder's output lives.
-- **Gate record** - for each gate in `AGENTS.md`, the exact command, HEAD
-  result, base result, and output paths:
+- **Gate record** (filled in by §2) - for each gate in `AGENTS.md`, the exact
+  command, HEAD result, base result, and output paths:
   `gate <cmd> - head: PASS|FAIL (output: <path>) - base: PASS|FAIL|not run
   (output: <path> or reason) - relation: head pass | clean at base | same failure
   at base | worsened or new failure | no comparable base | unclear`.
   Also record **Pre-existing failures**: each failure present in both base and
-  HEAD output, by test/rule/error signature with output paths, or `none`. Never
-  guess commands the project does not define.
+  HEAD output, by test/rule/error signature with output paths, or `none`. If
+  `AGENTS.md` declares no gates, record `Gate commands: none defined in
+  AGENTS.md`. Never guess commands the project does not define.
 
 Before spawning, check: the spec exists, base is an ancestor of HEAD
 (`git merge-base --is-ancestor <base> HEAD`), and the change is non-empty (the
@@ -73,19 +75,22 @@ output as part of the manifest.
 
 When a gate fails at HEAD, check the same gate at the base commit:
 
-- Create a detached throwaway worktree (`git worktree add --detach <tmp>
-  <base>`), set it up using only setup commands documented in `AGENTS.md`, and
-  run the exact gate command there once. Save its output. Always remove the
-  worktree afterward, including on failure (`git worktree remove --force
-  <tmp>`); `<tmp>` is disposable and owned by this check.
+- Create a detached throwaway worktree outside the builder's worktree (e.g.
+  `<session-tmp>/verify-base`; `git worktree add --detach <tmp> <base>`), reuse
+  it for all failing gates in this pass, set it up using only setup commands
+  documented in `AGENTS.md`, and run each failing gate there once. Save its
+  output. Always remove the worktree afterward, including on failure
+  (`git worktree remove --force <tmp>`); `<tmp>` is disposable and owned by this
+  check.
 - **Base passes, or fails on a different failure:** the failure is diff-caused.
   Skip the model verifier and send the change back to the builder with the
   command and both outputs.
 - **Base fails with the same failure:** pre-existing. Record it under
   Pre-existing failures with both output paths and continue to the verifier.
-  "Same" means every failing test, lint rule, or error signature in the HEAD
-  output also appears in the base output. Additional or changed failures are
-  diff-caused.
+  A failure signature is the test/rule identifier plus its normalized assertion
+  or error text. "Same" means every HEAD failure signature also appears in the
+  base output; a same-named failure with changed error text is a changed
+  failure, and additional or changed failures are diff-caused.
 - **Base cannot run or is not comparable:** record `base: not run` with the
   reason (missing dependency, setup failure, timeout, environment error). Do
   not record a setup/environment error as a pre-existing gate failure. Treat
@@ -108,7 +113,8 @@ in `references/verifier-prompt.md` with the manifest filled in.
 
 - Fresh thread every pass, including re-checks after a fix. Reusing the old
   verifier thread re-introduces anchoring.
-- The verifier may run builds/tests but must not edit tracked files, and its
+- The verifier may run builds/tests but must not edit tracked files or create
+  non-ignored files; ignored build/test artifacts are acceptable. Its
   falsification probes must not create or modify files either. If a probe needs
   a new file, network access, or a long run, it is reported under "Not
   verified" instead of improvised.
@@ -133,6 +139,9 @@ pre-existing (same failure at base) is listed under Non-blocking notes and does
 not by itself change the verdict.
 
 - **PASS** - only now record the verdict (criteria table + evidence) and report.
+  Record it durably where the ticket lives: append a `## Verification` section
+  with the verdict table and pinned base/HEAD to the ticket, or comment on the
+  tracker issue; set the ticket status to done only on PASS.
 - **FAIL** - send only the blocking findings back to the builder, not the whole
   verifier transcript. Each finding carries the criterion number, spec
   reference, and reproduction/evidence. After the fix, rerun from step 1 with a
@@ -186,8 +195,9 @@ Accepted limits of the gate baseline check - do not work around them ad hoc:
   failure. *Accepted because it avoids a full verifier pass on a new failure and
   never runs for green gates.*
 - **No comparable base counts against the change.** A skipped, timed-out, or
-  environment-failed base check does not prove a failure is pre-existing; the
-  user may explicitly accept it. *Accepted because an unproven "pre-existing"
+  environment-failed base check does not prove a failure is pre-existing. A
+  human may accept that risk, but the verifier still treats the failure as
+  diff-caused. *Accepted because an unproven "pre-existing"
   claim is indistinguishable from excusing a regression.*
 
 ## Roadmap

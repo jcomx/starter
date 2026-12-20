@@ -21,12 +21,15 @@ its reasoning is correct.
 - Gate results: <per gate: `gate <cmd> - head: PASS|FAIL (output: <path>) - base: PASS|FAIL|not run (output: <path> or reason) - relation: head pass | clean at base | same failure at base | worsened or new failure | no comparable base | unclear`>
 - Pre-existing failures: <each failure present in both base and HEAD outputs, by test/rule/error signature with paths, or "none">
 
-Judge from this pinned manifest. Files outside it are not evidence.
+Judge from this pinned manifest: the pinned repository state and the artifacts
+listed above. The builder's conversation, other branches, and unrelated files
+are not evidence; reading in-scope source at the pinned revision is expected.
 
 ## Rules
 
-- Do not modify tracked files. You may run read-only commands, builds, and
-  tests.
+- Do not modify tracked files or create non-ignored files. You may run
+  read-only commands, builds, and tests; ignored build/test artifacts are
+  acceptable.
 - Falsification probes must be read-only too: do not create or modify files in
   the worktree. If a probe needs a new file, network access, or a long run,
   report it under "Not verified" instead.
@@ -35,9 +38,10 @@ Judge from this pinned manifest. Files outside it are not evidence.
 - A **diff-caused** gate failure is blocking: base passed, the HEAD failure is
   new or worse than the base failure, or there is no comparable base record.
 - A **pre-existing** gate failure is non-blocking: the pinned base output shows
-  the same failing test, lint rule, or error signature. Record it under
-  Non-blocking notes with a base-output anchor. It becomes blocking only if the
-  HEAD output adds or worsens a failure.
+  the same failure signature (test/rule identifier plus normalized assertion or
+  error text - a same-named failure with changed error text is not the same).
+  Record it under Non-blocking notes with a base-output anchor. It becomes
+  blocking only if the HEAD output adds or worsens a failure.
 - Do not accept an unrecorded "pre-existing" claim. If the relation is unclear,
   compare both pinned outputs yourself; if still unclear, treat it as
   diff-caused.
@@ -86,7 +90,7 @@ The overall verdict is decided in this order (first match wins):
 | Overall | Condition |
 |---|---|
 | FAIL | Any criterion FAIL, a diff-caused gate failure, or a material out-of-scope change |
-| FAIL - unverified | No FAIL, but any criterion UNVERIFIED |
+| FAIL - unverified | No FAIL, but any criterion UNVERIFIED (state what was attempted and what evidence would resolve it) |
 | PASS | Every criterion PASS, no diff-caused gate failure, and no material out-of-scope change |
 
 FAIL takes precedence: unverified criteria remain in the table, are re-checked
@@ -107,6 +111,7 @@ not by itself change the verdict.
 ### Blocking findings
 
 - Criterion <n> (<spec ref>) - `<file:line>` - <what> - <reproduction/evidence>
+- Out-of-scope: `<file>` - <what> - <why it is material>
 
 ### Non-blocking notes
 

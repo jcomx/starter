@@ -26,6 +26,8 @@ src/                 # application code
 
 <!-- Coding style, naming, commit conventions, branch model, etc. -->
 - _TODO: language, formatter/linter, commit message style, branch strategy._
+- **Quality gates** (read by the `verify` skill): `build: <cmd>`, `test: <cmd>`,
+  `lint: <cmd>` - or leave empty if the project has none.
 
 ## 4. Model routing
 
@@ -57,9 +59,12 @@ builder's conversation.
 
 - Run it: `/skill:verify <ticket path or spec> [diff range]`
 - Use it for changes that matter; self-review is fine for trivial changes when
-  tests give feedback.
+  tests give feedback, but it must still produce the verdict table - no table
+  means unverified.
 - The verdict is PASS, FAIL, or FAIL - unverified: any UNVERIFIED acceptance
-  criterion means the ticket is never recorded as verified.
+  criterion, or a gate failure caused by the diff, means the ticket is never
+  recorded as verified. A gate failure that also fails identically at base is a
+  non-blocking note.
 - Scope is one builder output - not a PR review, not cross-builder integration.
   Specialized verifiers (security, edge cases, concurrency) are future work.
 

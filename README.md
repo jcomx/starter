@@ -57,9 +57,9 @@ tasks/             # ticket mirror + ticket-backend config
 idea / spec
    └─ /skill:requirements  ->  ordered tickets in tasks/
         └─ implement tickets (model/role chosen per AGENTS.md §4)
-             ├─ /skill:verify   ->  independent PASS/FAIL check of the builder's output
-             └─ /skill:council  ->  only when a decision has no objective test
-                  └─ winning direction -> back to requirements if it needs splitting
+             └─ /skill:verify   ->  independent PASS/FAIL check of the builder's output
+                  └─ /skill:council  ->  conditional: only when a decision has no objective test
+                       └─ winning direction -> back to requirements if it needs splitting
 ```
 
 ### Which skill do I need?
@@ -89,9 +89,9 @@ idea / spec
 #### `verify` — independent builder output checks
 
 - **Invoke:** `/skill:verify <ticket path or spec> [diff range]`
-- **What it does:** assembles a frozen artifact manifest (spec snapshot, diff pin, gate record), runs the project gates, then spawns ONE fresh, read-only verifier subagent that judges the diff against the ticket's acceptance criteria — never the builder's conversation. The verifier returns PASS/FAIL per criterion with evidence. The overall verdict is PASS only when every criterion passes with no material out-of-scope change. A FAIL (including a material out-of-scope change) takes precedence; when nothing fails but a criterion is UNVERIFIED the verdict is FAIL - unverified. The ticket is never recorded as verified without a PASS.
+- **What it does:** assembles a frozen artifact manifest (spec snapshot, diff pin, gate record), runs the project gates, then spawns ONE fresh, read-only verifier subagent that judges the diff against the ticket's acceptance criteria — never the builder's conversation. The verifier returns PASS/FAIL per criterion with evidence. The overall verdict is PASS only when every criterion passes, no diff-caused gate failure remains, and there is no material out-of-scope change. A FAIL (including a diff-caused gate failure or a material out-of-scope change) takes precedence; when nothing fails but a criterion is UNVERIFIED the verdict is FAIL - unverified. A gate failure that also fails identically at base is just a non-blocking note. The ticket is never recorded as verified without a PASS.
 - **Use it when:** a builder agent reports a ticket done and the change matters; you want an independent check before merging; self-review would just be the same context agreeing with itself.
-- **Skip it when:** the change is trivial (docs, typo, formatting) and tests give feedback; or there is no spec or acceptance criteria to verify against (the skill stops and asks for one).
+- **Skip it when:** the change is trivial (docs, typo, formatting) and tests give feedback (self-review must still produce the verdict table); or there is no spec or acceptance criteria to verify against (the skill stops and asks for one).
 - **Config:** none. It reads the gate commands from `AGENTS.md` and the acceptance criteria from the ticket.
 - **Output:** a verdict report — overall verdict, per-criterion table with spec references and evidence, out-of-scope changes, blocking findings, non-blocking notes, and not-verified items.
 - **Scope:** one builder output. It is not a PR review, not cross-builder integration, and not a security/edge-case/concurrency review — those are future specialized verifiers (see the skill's Roadmap).
