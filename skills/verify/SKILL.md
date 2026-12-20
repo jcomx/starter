@@ -49,9 +49,14 @@ from the builder's conversation:
     `git ls-files --others --exclude-standard` listed in the manifest - the
     verifier reads them as part of the change.
 - **Repo/worktree path** - where the builder's output lives.
-- **Gate record** - the exact build/test/lint commands from `AGENTS.md`, their
-  exit codes, and where the output is saved - or "no gates defined in
-  AGENTS.md". Never guess commands the project does not define.
+- **Gate record** - for each gate in `AGENTS.md`, the exact command, HEAD
+  result, base result, and output paths:
+  `gate <cmd> - head: PASS|FAIL (output: <path>) - base: PASS|FAIL|not run
+  (output: <path> or reason) - relation: head pass | clean at base | same failure
+  at base | worsened or new failure | no comparable base | unclear`.
+  Also record **Pre-existing failures**: each failure present in both base and
+  HEAD output, by test/rule/error signature with output paths, or `none`. Never
+  guess commands the project does not define.
 
 Before spawning, check: the spec exists, base is an ancestor of HEAD
 (`git merge-base --is-ancestor <base> HEAD`), and the change is non-empty (the
@@ -63,13 +68,35 @@ judges the artifacts.
 
 ## 2. Run the mechanical gates
 
-Run the gates before spawning anything and save their output as part of the
-manifest.
+Run every gate from `AGENTS.md` once on the builder's worktree and save each
+output as part of the manifest.
 
-- If a gate fails, check whether it also fails at the base commit before
-  bouncing the change: a pre-existing failure is not the builder's defect.
-- If a gate fails because of the diff, skip the model verifier and send the
-  change straight back to the builder - a failing build needs no reviewer.
+When a gate fails at HEAD, check the same gate at the base commit:
+
+- Create a detached throwaway worktree (`git worktree add --detach <tmp>
+  <base>`), set it up using only setup commands documented in `AGENTS.md`, and
+  run the exact gate command there once. Save its output. Always remove the
+  worktree afterward, including on failure (`git worktree remove --force
+  <tmp>`); `<tmp>` is disposable and owned by this check.
+- **Base passes, or fails on a different failure:** the failure is diff-caused.
+  Skip the model verifier and send the change back to the builder with the
+  command and both outputs.
+- **Base fails with the same failure:** pre-existing. Record it under
+  Pre-existing failures with both output paths and continue to the verifier.
+  "Same" means every failing test, lint rule, or error signature in the HEAD
+  output also appears in the base output. Additional or changed failures are
+  diff-caused.
+- **Base cannot run or is not comparable:** record `base: not run` with the
+  reason (missing dependency, setup failure, timeout, environment error). Do
+  not record a setup/environment error as a pre-existing gate failure. Treat
+  the HEAD failure as diff-caused for gating: send it back to the builder, or
+  escalate to the user if the cause is plainly environmental.
+- **Comparison unclear:** record `relation: unclear`, continue to the verifier
+  with both outputs, and let it apply the prompt rule: unclear means
+  diff-caused unless the base output shows the same failure.
+
+A gate that fails at both commits with the same failure is non-blocking
+unless the HEAD output shows a new or worse failure.
 
 Gate output is an artifact: the verifier reruns a gate only to reproduce a
 specific failure, or when the output is missing or ambiguous.
@@ -96,12 +123,14 @@ The overall verdict is decided in this order (first match wins):
 
 | Overall | Condition |
 |---|---|
-| FAIL | Any criterion FAIL, or a material out-of-scope change |
+| FAIL | Any criterion FAIL, a diff-caused gate failure, or a material out-of-scope change |
 | FAIL - unverified | No FAIL, but any criterion UNVERIFIED (state what was attempted and what evidence would resolve it) |
-| PASS | Every criterion PASS, and no material out-of-scope change |
+| PASS | Every criterion PASS, no diff-caused gate failure, and no material out-of-scope change |
 
 FAIL takes precedence: unverified criteria remain in the table, are re-checked
-after the fix, and escalate if they persist.
+after the fix, and escalate if they persist. A gate failure recorded as
+pre-existing (same failure at base) is listed under Non-blocking notes and does
+not by itself change the verdict.
 
 - **PASS** - only now record the verdict (criteria table + evidence) and report.
 - **FAIL** - send only the blocking findings back to the builder, not the whole
@@ -133,6 +162,33 @@ State the pass/fail/unverified counts and what was not checked.
   Say explicitly in the report when you skip the subagent; no table means
   unverified.
 - A verifier that cannot fail anything is a rubber stamp.
+
+## Known issues
+
+Accepted limits of the gate baseline check - do not work around them ad hoc:
+
+- **The base worktree is not the builder's environment.** It lacks
+  ignored/untracked files (dependencies, `.env`, generated code) and is set up
+  only with commands documented in `AGENTS.md`. If the gate cannot run there, it
+  is `base: not run`, never pre-existing. *Accepted because the skill cannot
+  know arbitrary project setup and must not invent install commands; a
+  conservative bounce beats excusing a regression.*
+- **Gates may have side effects or share state.** Repo-local writes stay in the
+  disposable worktree, but caches, databases, ports, containers, and external
+  services are shared with the HEAD run; cleanup force-removes the worktree.
+  *Accepted because sandboxing is CI's job, not this template's; compare failure
+  signatures rather than exit codes.*
+- **One run per commit; flakiness is not measured.** A flaky gate can be
+  misclassified in either direction, with no retry or quarantine protocol beyond
+  the verifier's rerun-to-reproduce rule. *Accepted because retry policy belongs
+  to the project or CI, and extra runs cost time.*
+- **Cost is one extra gate run per failed gate, plus setup**, only after a HEAD
+  failure. *Accepted because it avoids a full verifier pass on a new failure and
+  never runs for green gates.*
+- **No comparable base counts against the change.** A skipped, timed-out, or
+  environment-failed base check does not prove a failure is pre-existing; the
+  user may explicitly accept it. *Accepted because an unproven "pre-existing"
+  claim is indistinguishable from excusing a regression.*
 
 ## Roadmap
 
