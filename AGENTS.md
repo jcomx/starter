@@ -26,6 +26,8 @@ src/                 # application code
 
 <!-- Coding style, naming, commit conventions, branch model, etc. -->
 - _TODO: language, formatter/linter, commit message style, branch strategy._
+- **Quality gates** (read by the `verify` skill): `build: <cmd>`, `test: <cmd>`,
+  `lint: <cmd>` - or leave empty if the project has none.
 
 ## 4. Model routing
 
@@ -48,6 +50,25 @@ natural-language idea into a structured, ordered set of tickets.
 - Each ticket is then picked up by the appropriate model/role (see §4).
 
 See `skills/requirements/SKILL.md` for the full workflow.
+
+### Verify builder output
+After a builder finishes a ticket, the `verify` skill checks the result
+independently: the orchestrator spawns ONE fresh, read-only verifier subagent
+and hands it artifacts only - spec snapshot, diff pin, gate output - never the
+builder's conversation.
+
+- Run it: `/skill:verify <ticket path or spec> [diff range]`
+- Use it for changes that matter; self-review is fine for trivial changes when
+  tests give feedback, but it must still produce the verdict table - no table
+  means unverified.
+- The verdict is PASS, FAIL, or FAIL - unverified: any UNVERIFIED acceptance
+  criterion, or a gate failure caused by the diff, means the ticket is never
+  recorded as verified. A gate failure that also fails identically at base is a
+  non-blocking note.
+- Scope is one builder output - not a PR review, not cross-builder integration.
+  Specialized verifiers (security, edge cases, concurrency) are future work.
+
+See `skills/verify/SKILL.md` for the full workflow.
 
 ### Specialized Skills
 The `council` skill can be invoked at any stage of the workflow—whether during initial planning, feature design, or while investigating a specific issue—to coordinate multiple models and reach a consensus on complex, judgment-heavy decisions.
