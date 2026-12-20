@@ -11,6 +11,9 @@ same context.
 
 Run as `/skill:verify <ticket path or spec> [diff range]`.
 
+`[diff range]` is optional: when it is omitted, the base resolves from the
+builder's recorded start sha or the merge-base with the default branch - see §1.
+
 **One task per pass.** This pass answers only: does this diff do what the ticket
 asked for, and nothing it didn't? It is NOT a PR review, NOT an integration
 check across builders, and NOT a security/deep review. See "Roadmap" at the end.
@@ -34,17 +37,26 @@ from the builder's conversation:
   exists, use the user's request. If neither exists, stop and ask: verification
   without a spec is just a vibe check. Reuse the snapshot verbatim on every
   re-check; if it changed mid-loop, stop and treat it as a new verification.
-- **Diff pin** - base sha, HEAD sha (or explicit "uncommitted"),
-  `git status --porcelain`, and the diff itself (`git diff <base>...HEAD`) saved
-  to a patch file when large.
-- **Repo/worktree path**.
+- **Diff pin** - resolve the base first, in this order: the `[diff range]`
+  argument if given (record it verbatim); else the base sha recorded when the
+  builder started; else `git merge-base <default-branch> HEAD` (`origin/HEAD`,
+  falling back to `origin/main` or `main`). Record the resolved base sha and how
+  it was resolved. Then capture the HEAD sha, `git status --porcelain`, and the
+  change itself:
+  - clean worktree: `git diff <base>...HEAD` saved to a patch file;
+  - dirty worktree: `git diff <base>` (covers staged and unstaged tracked
+    edits) saved to a patch file, plus the untracked files from
+    `git ls-files --others --exclude-standard` listed in the manifest - the
+    verifier reads them as part of the change.
+- **Repo/worktree path** - where the builder's output lives.
 - **Gate record** - the exact build/test/lint commands from `AGENTS.md`, their
   exit codes, and where the output is saved - or "no gates defined in
   AGENTS.md". Never guess commands the project does not define.
 
-Before spawning, check: the spec exists, base is an ancestor of HEAD, and the
-diff is non-empty. If any check fails, stop and fix the artifact instead of
-spawning a verifier on the wrong input.
+Before spawning, check: the spec exists, base is an ancestor of HEAD
+(`git merge-base --is-ancestor <base> HEAD`), and the change is non-empty (the
+patch is non-empty or untracked files are listed). If any check fails, stop and
+fix the artifact instead of spawning a verifier on the wrong input.
 
 Never pass the builder's chat, summary, or self-justification. The verifier
 judges the artifacts.

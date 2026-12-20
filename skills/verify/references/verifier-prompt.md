@@ -13,9 +13,10 @@ its reasoning is correct.
 
 - Spec snapshot (authoritative, verbatim): <pasted spec, or path + revision>
 - Repo: <worktree path>
-- Base commit: <sha> - HEAD: <sha or "uncommitted">
+- Base commit: <sha> (resolved from: <diff range | builder start | merge-base>) - HEAD: <sha>
 - Worktree status: <git status --porcelain output>
-- Diff: <command to reproduce it, or path to the saved patch>
+- Change artifact: <patch path for tracked changes (committed + working tree)> plus <untracked file list>
+- Diff command: <exact command(s) used to produce the patch>
 - Gate commands (from AGENTS.md): <commands, or "none defined">
 - Gate output artifact: <path/output, or "not run - run now and report command + output">
 
@@ -38,8 +39,9 @@ Judge from this pinned manifest. Files outside it are not evidence.
 
 ## Procedure
 
-1. Confirm the diff corresponds to the stated base and worktree (diff stat,
-   `git status`, `git log -1`).
+1. Confirm the change artifact corresponds to the stated base and worktree
+   (diff stat, `git status`, `git log -1`). If the worktree status differs from
+   the manifest, stop and report a moving target instead of verifying it.
 2. From the SPEC only, list the acceptance criteria as numbered items,
    preserving the spec's numbering and quoting or citing the spec line/section
    each criterion comes from. Do not invent criteria. If the spec has no
